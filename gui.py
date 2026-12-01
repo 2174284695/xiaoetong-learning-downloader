@@ -147,8 +147,8 @@ class App(tk.Tk):
         ix=self.course_list.curselection()
         if not ix:return
         self.current_course_index=ix[0]; self.load_seq+=1; seq=self.load_seq
-        self.activity.configure(text=f"正在读取：{c['title']}")
         c=self.courses[ix[0]]; download_dir=self.vars['download_dir'].get() or 'download'
+        self.activity.configure(text=f"正在读取：{c['title']}")
         threading.Thread(target=self._chapters_worker,args=(c,seq,download_dir),daemon=True).start()
     def _chapters_worker(self,c,seq,download_dir):
         try:
@@ -219,7 +219,7 @@ if __name__=='__main__':
         from playwright.sync_api import sync_playwright
         result={'ffmpeg':ffmpeg_path()}
         with sync_playwright() as p:
-            browser=p.chromium.launch(headless=True)
+            browser=p.chromium.launch(headless=True, channel='chromium')
             page=browser.new_page(); page.goto('about:blank')
             result['browser']=page.url
             browser.close()

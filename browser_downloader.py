@@ -27,7 +27,7 @@ def download_video(*, app_id: str, host: str, product_id: str, resource_id: str,
     page_url = f'https://{app_id}.{host}/p/course/video/{resource_id}?product_id={quote(product_id)}'
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            browser = p.chromium.launch(headless=True, channel='chromium')
             context = browser.new_context(storage_state=str(storage_state))
             page = context.new_page()
             def on_response(response):

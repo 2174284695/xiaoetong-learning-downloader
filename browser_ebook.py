@@ -19,7 +19,7 @@ def download_ebook(*, app_id: str, host: str, product_id: str, resource_id: str,
            f'?course_id={quote(product_id)}')
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            browser = p.chromium.launch(headless=True, channel='chromium')
             try:
                 context = browser.new_context(storage_state=str(storage_state))
                 page = context.new_page()

@@ -16,8 +16,11 @@ def main() -> None:
         raise SystemExit('当前仅支持在 macOS 或 Windows 上构建')
     env = os.environ.copy()
     env['PLAYWRIGHT_BROWSERS_PATH'] = str(BROWSERS)
-    subprocess.run([sys.executable, '-m', 'playwright', 'install', 'chromium'],
+    subprocess.run([sys.executable, '-m', 'playwright', 'install', '--no-shell', 'chromium'],
                    cwd=ROOT, env=env, check=True)
+    # An earlier build may have left the separate headless shell behind.
+    for stale in BROWSERS.glob('chromium_headless_shell-*'):
+        shutil.rmtree(stale)
     if not any(BROWSERS.iterdir()):
         raise SystemExit('Chromium 下载失败')
     command = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean',
