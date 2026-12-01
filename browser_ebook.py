@@ -1,6 +1,7 @@
 """Save the numbered page images from an authorized Xiaoetong ebook reader."""
 import re
 from pathlib import Path
+from app_runtime import launch_browser
 from urllib.parse import quote
 
 from browser_downloader import _safe_name
@@ -19,7 +20,7 @@ def download_ebook(*, app_id: str, host: str, product_id: str, resource_id: str,
            f'?course_id={quote(product_id)}')
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, channel='chromium')
+            browser = launch_browser(p,headless=True)
             try:
                 context = browser.new_context(storage_state=str(storage_state))
                 page = context.new_page()

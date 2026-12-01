@@ -5,7 +5,7 @@ import subprocess
 import time
 from pathlib import Path
 from urllib.parse import quote
-from app_runtime import ffmpeg_path, media_duration
+from app_runtime import ffmpeg_path, media_duration, launch_browser
 
 def _safe_name(name: str) -> str:
     name = re.sub(r'[\\/:*?"<>|\r\n]+', '_', name or 'video').strip(' .')
@@ -27,7 +27,7 @@ def download_video(*, app_id: str, host: str, product_id: str, resource_id: str,
     page_url = f'https://{app_id}.{host}/p/course/video/{resource_id}?product_id={quote(product_id)}'
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, channel='chromium')
+            browser = launch_browser(p,headless=True)
             context = browser.new_context(storage_state=str(storage_state))
             page = context.new_page()
             def on_response(response):

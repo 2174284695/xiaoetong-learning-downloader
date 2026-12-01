@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlparse
 from browser_downloader import download_video as download_browser_video
 from browser_catalog import discover_lessons
 from browser_ebook import download_ebook
-from app_runtime import CourseConfig, FROZEN, configure_browser, data_dir, default_download_dir
+from app_runtime import CourseConfig, FROZEN, LITE, browser_channel, configure_browser, data_dir, default_download_dir, launch_browser
 
 configure_browser()
 BASE=Path(__file__).parent; DATA_DIR=data_dir(); CONFIG_PATH=DATA_DIR/'config.json'; SESSION_DIR=DATA_DIR/'.browser_session'
@@ -33,7 +33,7 @@ class App(tk.Tk):
         self.status=ttk.Label(top,text='● 未登录',foreground='#a33'); self.status.grid(row=0,column=1,sticky='e')
         login=ttk.Frame(f,style='Panel.TFrame',relief='groove'); login.grid(row=1,column=0,sticky='ew',pady=(0,14))
         ttk.Label(login,text='1  登录并读取课程',style='Section.TLabel').pack(anchor='w')
-        ttk.Label(login,text='在弹出的浏览器中登录，完成后返回这里继续。',style='Hint.TLabel').pack(anchor='w',pady=(4,10))
+        ttk.Label(login,text=('轻量版会打开本机已安装的 Chrome 或 Edge；登录完成后返回这里继续。' if LITE else '在弹出的浏览器中登录，完成后返回这里继续。'),style='Hint.TLabel').pack(anchor='w',pady=(4,10))
         bar=ttk.Frame(login); bar.pack(fill='x')
         self.open_btn=ttk.Button(bar,text='打开浏览器登录',command=self.open_browser,style='Action.TButton'); self.open_btn.pack(side='left')
         self.pull_btn=ttk.Button(bar,text='我已登录，读取课程',command=self.pull_login,style='Action.TButton'); self.pull_btn.pack(side='left',padx=8)
@@ -92,17 +92,25 @@ class App(tk.Tk):
         x=filedialog.askdirectory();
         if x:self.vars['download_dir'].set(x)
     def open_browser(self):
+        if LITE:
+            try: browser_channel()
+            except FileNotFoundError as e:
+                messagebox.showerror('缺少浏览器',str(e)); return
         if self.proc and self.proc.poll() is None:
             messagebox.showinfo('浏览器已打开','请在已打开的浏览器中完成登录')
             return
         SESSION_DIR.mkdir(parents=True,exist_ok=True); self.result=SESSION_DIR/'result.json'; self.signal=SESSION_DIR/'continue'; self.result.unlink(missing_ok=True); self.signal.unlink(missing_ok=True)
         cmd=([sys.executable,'--browser-session'] if FROZEN else [sys.executable,str(BASE/'browser_session.py')])+[str(self.result),str(self.signal)]
-        self.proc=subprocess.Popen(cmd,cwd=BASE,stdout=subprocess.PIPE,text=True)
+        self.proc=subprocess.Popen(cmd,cwd=BASE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         threading.Thread(target=self._watch_browser,daemon=True).start(); self.pull_btn.configure(state='normal'); self.activity.configure(text='浏览器已打开，请登录后点击“我已登录，读取课程”'); self._append('浏览器已启动，请在窗口中完成小鹅通登录')
     def _watch_browser(self):
         if self.proc and self.proc.stdout:
             for line in self.proc.stdout:
                 if 'READY' in line:self._append('浏览器登录页已就绪')
+                elif line.strip():self._append('浏览器：'+line.strip())
+            if self.proc.wait() != 0:
+                self._append('浏览器未能正常启动，请检查安装的 Chrome 或 Edge，或使用内置浏览器版')
+                self._call_ui(lambda:self.activity.configure(text='浏览器启动失败，请查看详细日志'))
     def pull_login(self):
         if not self.proc or self.proc.poll() is not None:
             messagebox.showinfo('请先打开浏览器','先点击“打开浏览器登录”')
@@ -219,7 +227,7 @@ if __name__=='__main__':
         from playwright.sync_api import sync_playwright
         result={'ffmpeg':ffmpeg_path()}
         with sync_playwright() as p:
-            browser=p.chromium.launch(headless=True, channel='chromium')
+            browser=launch_browser(p,headless=True)
             page=browser.new_page(); page.goto('about:blank')
             result['browser']=page.url
             browser.close()

@@ -1,6 +1,7 @@
 """Read the course and its actual video lessons in the logged-in browser."""
 import re
 from urllib.parse import urlparse
+from app_runtime import launch_browser
 
 
 def discover_lessons(course, storage_state):
@@ -18,7 +19,7 @@ def discover_lessons(course, storage_state):
         'content_app_id': raw.get('content_app_id', ''),
     }
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, channel='chromium')
+        browser = launch_browser(p,headless=True)
         try:
             context = browser.new_context(storage_state=str(storage_state))
             page = context.new_page()

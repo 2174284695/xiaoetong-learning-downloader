@@ -14,12 +14,22 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt -r requirements-build.txt
       - run: python scripts/build_app.py
+      - run: python scripts/build_app.py --variant lite
       - name: Check packaged browser and ffmpeg on Windows
         shell: pwsh
         run: |
           Start-Process -FilePath dist/XiaoetongDownloader/XiaoetongDownloader.exe -ArgumentList '--self-test build/self-test.json' -Wait
           python -c "import json; d=json.load(open('build/self-test.json')); assert d['browser']=='about:blank' and d['ffmpeg']"
+      - name: Check installed browser in lightweight build
+        shell: pwsh
+        run: |
+          Start-Process -FilePath dist/XiaoetongDownloaderLite/XiaoetongDownloaderLite.exe -ArgumentList '--self-test build/lite-self-test.json' -Wait
+          python -c "import json; d=json.load(open('build/lite-self-test.json')); assert d['browser']=='about:blank' and d['ffmpeg']"
       - uses: actions/upload-artifact@v4
         with:
           name: XiaoetongDownloader-Windows
           path: dist/XiaoetongDownloader-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XiaoetongDownloaderLite-Windows
+          path: dist/XiaoetongDownloaderLite-Windows.zip

@@ -9,9 +9,11 @@
 - macOS Apple Silicon：`XiaoetongDownloader.app`。已在 Mac 上完成实际课程下载验证。请使用 v0.1.1-preview 或更新版本；v0.1.0-preview 的 Mac 应用包存在签名失效问题。由于尚未经过 Apple 公证，首次打开可能需要在“系统设置 → 隐私与安全性”中选择“仍要打开”。
 - Windows x64：`XiaoetongDownloader.exe`。安装包已在 Windows runner 上通过内置浏览器和 ffmpeg 自检，课程登录和下载仍待 Windows 用户实测。
 
-两个安装包都包含运行时、浏览器和 ffmpeg，无需另外安装 Python。程序未做开发者签名，首次打开可能出现系统安全提示。
+提供两种安装包：完整版内置 Chromium；轻量版使用电脑上已安装的 Google Chrome 或 Microsoft Edge。两版都包含 Python、Playwright 和 ffmpeg，无需另外安装 Python。程序未做开发者签名，首次打开可能出现系统安全提示。
 
-完整离线包包含 Chromium 浏览器、Playwright、Python 与 ffmpeg，因此体积为数百 MB。v0.2.1 移除了重复的无界面 Chromium；若希望只有几 MB，需要改用系统已有浏览器和 ffmpeg，安装与兼容性要求也会相应增加。
+轻量版优先选择默认浏览器（仅当默认浏览器是 Chrome 或 Edge）。如果默认浏览器是 Safari 或其他浏览器，轻量版会使用电脑上的 Chrome 或 Edge，并以独立登录窗口运行。Safari 不能通过当前的 Playwright 流程直接接管；若没有 Chrome 或 Edge，请使用完整版。轻量版因依赖系统浏览器及其版本，兼容性低于完整版。
+
+完整离线包包含 Chromium 浏览器、Playwright、Python 与 ffmpeg，因此体积为数百 MB。轻量版省去内置 Chromium，但 Playwright、Python 与 ffmpeg 仍占空间。v0.2.1 已移除重复的无界面 Chromium。
 
 ## 已验证功能
 
@@ -43,6 +45,7 @@ python gui.py
 ```bash
 pip install -r requirements.txt -r requirements-build.txt
 python scripts/build_app.py
+python scripts/build_app.py --variant lite
 ```
 
 生成的 ZIP 位于 `dist/`。macOS 解压后打开 `XiaoetongDownloader.app`；Windows 解压后运行 `XiaoetongDownloader.exe`。macOS 安装包已在本机运行及自检；Windows 安装包需要在 Windows 上构建与验证。当前安装包没有开发者签名，首次打开时可能显示系统安全提示。下载内容与登录状态只保存在用户本机目录。

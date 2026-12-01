@@ -3,13 +3,13 @@ import json, sys, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 URL='https://study.xiaoe-tech.com/t_l/learnIndex?type=wx#/muti_index'
-from app_runtime import configure_browser
+from app_runtime import configure_browser, launch_browser
 
 def run_browser_session(out: Path, signal: Path):
     configure_browser()
     state=out.with_name('storage_state.json'); out.parent.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
-        browser=p.chromium.launch(headless=False)
+        browser=launch_browser(p,headless=False)
         context=browser.new_context()
         page=context.new_page(); responses=[]
         def on_response(r):
