@@ -4,10 +4,11 @@
 
 ## 直接下载
 
-从 [最新桌面预览版](https://github.com/2174284695/xiaoetong-learning-downloader/releases/tag/v0.2.1-preview) 下载对应系统的 ZIP，解压后运行：
+从 [最新桌面预览版](https://github.com/2174284695/xiaoetong-learning-downloader/releases/tag/v0.3.0-preview) 下载对应系统的 ZIP，解压后运行：
 
 - macOS Apple Silicon：`XiaoetongDownloader.app`。已在 Mac 上完成实际课程下载验证。请使用 v0.1.1-preview 或更新版本；v0.1.0-preview 的 Mac 应用包存在签名失效问题。由于尚未经过 Apple 公证，首次打开可能需要在“系统设置 → 隐私与安全性”中选择“仍要打开”。
 - Windows x64：`XiaoetongDownloader.exe`。安装包已在 Windows runner 上通过内置浏览器和 ffmpeg 自检，课程登录和下载仍待 Windows 用户实测。
+- 轻量版：选择文件名包含 `Lite` 的 ZIP，Mac 运行 `XiaoetongDownloaderLite.app`，Windows 运行 `XiaoetongDownloaderLite.exe`。
 
 提供两种安装包：完整版内置 Chromium；轻量版使用电脑上已安装的 Google Chrome 或 Microsoft Edge。两版都包含 Python、Playwright 和 ffmpeg，无需另外安装 Python。程序未做开发者签名，首次打开可能出现系统安全提示。
 
